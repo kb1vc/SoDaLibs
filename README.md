@@ -27,11 +27,16 @@ repo and, more importantly, one installation task simplifies
 things a great deal. (Yes, git and cmake folks, I am sure there
 is git and cmake magic that will do this without the repo merge.
 But I couldn't make it work reliably.)
-  
+
+To get to doxygen generated documentation that is more detailed 
+than the following summary, go [here](https://kb1vc.github.io/SoDaLibs/)
+
 Everything here is in the SoDa namespace. Life is complicated, and
 this keeps SoDa related code from colliding with code from other places. 
 Until somebody screws up. 
-  
+
+
+
 ## SoDa Utilities
 
 There are three pieces right now:
@@ -61,8 +66,6 @@ There are three pieces right now:
 
 ### SoDa::Format print stuff.
 
- To get to doxygen generated documentation that is more detailed 
- than the following summary, go [here](https://kb1vc.github.io/SoDaFormat/)
 
  SoDa::Format is a class that allows intelligent formatting of
  integer, floating point, string, and character values into
@@ -117,7 +120,7 @@ The sodasignals library is a collection of classes that provide
 * SoDa::FFT I like FFTW, but the API is strictly
   1980's FORTRAN. It needed a C++ interface.
 * SoDa::Filter  The Filter class creates FIR filters
-  with the window filter method. It also applies an
+  with the window filter method. It also provides an
   apply method to run the filter on a single buffer. 
 * SoDa::OSFilter Lots of textbooks show you how to
   build a filter for a single buffer. But applications

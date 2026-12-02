@@ -249,3 +249,84 @@ jobs:
           gh release create "$TAG" $draft_flag --title "$TAG" \
             --notes "SoDaLibs $TAG — automated release build." \
             dist/*
+
+  # ------------------------------------------------------------------
+  # Build a combined Doxygen site (SoDaUtils + SoDaSignals).  Docs don't
+  # vary by distro, so this runs once on the host runner.  Only fires for
+  # published vN.N.N tags so that pre-release tags don't overwrite the
+  # public docs.
+  # ------------------------------------------------------------------
+  docs:
+    needs: prelude
+    if: needs.prelude.outputs.release_type == 'published'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install toolchain + doxygen
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config ca-certificates \
+            libfftw3-dev libssl-dev doxygen graphviz
+
+      - name: Configure and build Doxygen targets
+        run: |
+          set -euo pipefail
+          mkdir build
+          cd build
+          cmake -DCMAKE_INSTALL_PREFIX=/usr ../
+          make sodautils_doc sodasignals_doc
+
+      - name: Stage combined site
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p site/SoDaUtils site/SoDaSignals
+          cp -r build/Utils/html/. site/SoDaUtils/
+          cp -r build/Signals/html/. site/SoDaSignals/
+          cat > site/index.html <<EOF
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>SoDaLibs API Documentation</title>
+          <style>
+            body { font-family: sans-serif; max-width: 40em; margin: 3em auto; padding: 0 1em; }
+            li { margin: 0.4em 0; }
+            .ver { color: #666; font-size: 0.9em; }
+          </style>
+          <h1>SoDaLibs API Documentation</h1>
+          <p class="ver">Release ${TAG}</p>
+          <ul>
+            <li><a href="SoDaUtils/">SoDaUtils</a> — CLI options, engineering-notation formatting, sockets, SafeOut</li>
+            <li><a href="SoDaSignals/">SoDaSignals</a> — FFT, FIR filter, overlap-save filter, resampler, periodogram</li>
+          </ul>
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # ------------------------------------------------------------------
+  # Deploy the Doxygen site to GitHub Pages.  Gated on full green CI
+  # (build + test-install) so broken kits don't ship fresh docs.
+  # ------------------------------------------------------------------
+  deploy-pages:
+    needs: [prelude, docs, build, test-install]
+    if: needs.prelude.outputs.release_type == 'published'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
