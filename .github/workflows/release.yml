@@ -307,8 +307,8 @@ jobs:
           <h1>SoDaLibs API Documentation</h1>
           <p class="ver">Release ${TAG}</p>
           <ul>
-            <li><a href="SoDaUtils/">SoDaUtils</a> — CLI options, engineering-notation formatting, sockets, SafeOut</li>
-            <li><a href="SoDaSignals/">SoDaSignals</a> — FFT, FIR filter, overlap-save filter, resampler, periodogram</li>
+            <li><a href="SoDaUtils/index.html">SoDaUtils</a> — CLI options, engineering-notation formatting, sockets, SafeOut</li>
+            <li><a href="SoDaSignals/index.html">SoDaSignals</a> — FFT, FIR filter, overlap-save filter, resampler, periodogram</li>
           </ul>
           EOF
 
