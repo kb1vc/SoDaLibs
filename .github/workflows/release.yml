@@ -3,6 +3,10 @@ name: release
 on:
   push:
     tags: ['v*']
+  # Manual dry-run.  Builds only the Doxygen site and uploads it as a
+  # downloadable artifact so you can preview the docs without cutting a
+  # real release.  Skips kit builds and the Pages deploy.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -61,10 +65,12 @@ jobs:
 
   # ------------------------------------------------------------------
   # One build job per matrix cell.  Compiles, runs ctest, produces a
-  # distro-tagged kit, uploads it as an artifact.
+  # distro-tagged kit, uploads it as an artifact.  Only runs on tag
+  # pushes; workflow_dispatch is docs-only.
   # ------------------------------------------------------------------
   build:
     needs: prelude
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     strategy:
@@ -252,13 +258,14 @@ jobs:
 
   # ------------------------------------------------------------------
   # Build a combined Doxygen site (SoDaUtils + SoDaSignals).  Docs don't
-  # vary by distro, so this runs once on the host runner.  Only fires for
-  # published vN.N.N tags so that pre-release tags don't overwrite the
-  # public docs.
+  # vary by distro, so this runs once on the host runner.  Runs for
+  # published vN.N.N tags (where it uploads a Pages artifact for the
+  # deploy-pages job) and for manual workflow_dispatch runs (where it
+  # uploads a plain artifact you can download and preview locally).
   # ------------------------------------------------------------------
   docs:
     needs: prelude
-    if: needs.prelude.outputs.release_type == 'published'
+    if: needs.prelude.outputs.release_type == 'published' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -305,7 +312,19 @@ jobs:
           </ul>
           EOF
 
-      - name: Upload Pages artifact
+      # Manual dispatch: ship a plain downloadable zip.  Appears at the
+      # bottom of the run page under "Artifacts".
+      - name: Upload preview artifact (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site-preview
+          path: site/
+
+      # Tag push: upload in the Pages-specific format consumed by
+      # deploy-pages.  Not useful as a download.
+      - name: Upload Pages artifact (tag runs)
+        if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
