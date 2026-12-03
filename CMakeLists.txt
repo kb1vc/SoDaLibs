@@ -36,9 +36,10 @@ PROJECT(SoDaLibs)
 # Performance and safety updates to Signals. See the associated CMakeLists.txt files
 # version 5.10.1 Added doxygen generation to CI build - now creates
 # kb1vc.github.io/SoDaLibs/
+# version 5.10.2 Compiler compatibility fixes for MacOS
 SET(SoDaLibs_VERSION_MAJOR 5)
 SET(SoDaLibs_VERSION_MINOR 10)
-SET(SoDaLibs_VERSION_PATCH 1)
+SET(SoDaLibs_VERSION_PATCH 2)
 SET(SoDaLibs_VERSION "${SoDaLibs_VERSION_MAJOR}.${SoDaLibs_VERSION_MINOR}.${SoDaLibs_VERSION_PATCH}")
 
 INCLUDE(GNUInstallDirs)
@@ -56,7 +57,11 @@ ENDIF()
 SET(CMAKE_ARGS "-DBUILD_SHARED_LIBS=0 ${CMAKE_ARGS}")
 
 SET(CMAKE_CXX_FLAGS_DEBUG "-g")
-SET(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math -fno-finite-math-only")
+SET(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math")
+# -fno-finite-math-only keeps NaN/Inf checks working under -ffast-math.
+# It is a compile-only flag: CMAKE_CXX_FLAGS_* is also passed to the link
+# step, where clang warns that it is unused, so add it to compiles only.
+add_compile_options("$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:CXX>>:-fno-finite-math-only>")
 
 
 

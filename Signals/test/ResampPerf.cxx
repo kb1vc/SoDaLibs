@@ -49,8 +49,8 @@ static double elapsed_ms(Clock::time_point t0) {
 
 static void fill_noise(CVec& v) {
   for(auto& s : v)
-    s = std::complex<float>(float(rand()) / RAND_MAX - 0.5f,
-                            float(rand()) / RAND_MAX - 0.5f);
+    s = std::complex<float>(float(double(rand()) / RAND_MAX - 0.5),
+                            float(double(rand()) / RAND_MAX - 0.5));
 }
 
 // -----------------------------------------------------------------------

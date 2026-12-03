@@ -172,7 +172,7 @@ namespace SoDa {
     bool found; 
     auto node = getJsonNode(found, pathname, create, throw_exception);
     if(found) {
-      *node = v; 
+      *node = static_cast<Json::UInt64>(v); 
       return true; 
     }
     else {
@@ -188,7 +188,7 @@ namespace SoDa {
     bool found; 
     auto node = getJsonNode(found, pathname, create, throw_exception);
     if(found) {
-      *node = v; 
+      *node = static_cast<Json::Int64>(v); 
       return true; 
     }
     else {

@@ -179,10 +179,14 @@ add_test(NAME FilterTest
 set_tests_properties(FilterTest PROPERTIES
   PASS_REGULAR_EXPRESSION "PASSED")
 
-add_test(NAME FFTAllocFailTest
-  COMMAND $<TARGET_FILE:FFTAllocFailTest>)
-set_tests_properties(FFTAllocFailTest PROPERTIES
-  PASS_REGULAR_EXPRESSION "PASSED")
+# FFTAllocFailTest depends on /proc/self/statm and an enforced RLIMIT_AS,
+# both Linux-only (macOS does not honour RLIMIT_AS).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_test(NAME FFTAllocFailTest
+    COMMAND $<TARGET_FILE:FFTAllocFailTest>)
+  set_tests_properties(FFTAllocFailTest PROPERTIES
+    PASS_REGULAR_EXPRESSION "PASSED")
+endif()
 
 
 add_test(NAME PolyphaseResampTest_8k_48k

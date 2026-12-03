@@ -51,13 +51,17 @@ enable_testing()
 
 add_test(NAME FastBarrierTest 
   COMMAND $<TARGET_FILE:BarrierTest> --maddur 35 --threads 20 --trials 100000)
+# The barrier tests use a 100 ms timeout per wait; under ctest -j the
+# 20 threads get starved and time out spuriously. Run them alone.
 set_tests_properties(FastBarrierTest PROPERTIES
   FAIL_REGULAR_EXPRESSION "Ooops, dang!"
+  RUN_SERIAL TRUE
   )
 
 add_test(FastBarrierTest_should_timeout BarrierTest --maddur 1001000 --threads 10 --trials 100)
 set_tests_properties(FastBarrierTest_should_timeout PROPERTIES
   PASS_REGULAR_EXPRESSION "Ooops, dang!"
+  RUN_SERIAL TRUE
   )
 
 

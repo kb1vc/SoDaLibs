@@ -47,6 +47,8 @@ public:
     switches.insert('h');
   }
 
+  virtual ~TestCase() = default;
+
   virtual void set(SoDa::Options & cmd) = 0; 
   
   virtual void emit(std::list<std::string> & arglist) = 0;
@@ -72,7 +74,7 @@ public:
     std::uniform_int_distribution<int> tdist(minlen, maxlen);
     auto slen = tdist(gen);
     
-    std::uniform_int_distribution<int> sdist(0,legal_chars.size());
+    std::uniform_int_distribution<int> sdist(0,legal_chars.size() - 1);
     std::string ret;
     char c1; 
     do {
@@ -136,7 +138,7 @@ public:
     dist = std::uniform_real_distribution<double>(0, 1);
   }
   
-  void set(SoDa::Options & cmd) {
+  void set(SoDa::Options & cmd) override {
     // pick a random value
     req_val = (dist(gen) > 0.5);
 
@@ -174,12 +176,12 @@ public:
     }
   }
   
-  bool check() {
+  bool check() override {
     return req_val == *val; 
   }
 
 
-  void dump() {
+  void dump() override {
     std::string rtwr = (req_val == *val) ? "correct!" : "wrong!";
     
     std::cerr << SoDa::Format("Bool [%0] short [%1] expected [%2] default [%3] got [%4]  %5\n")
@@ -209,7 +211,7 @@ public:
     dist = std::uniform_real_distribution<double>(0, 1);
   }
   
-  void set(SoDa::Options & cmd) {
+  void set(SoDa::Options & cmd) override {
     // std::cerr << SoDa::Format("PresentTest::set adding --%0 -%1\n")
     //   .addS(long_s).addC(short_s);
     val = cmd.addP(long_s, short_s, "present or not");
@@ -231,7 +233,7 @@ public:
     }
   }
   
-  bool check() {
+  bool check() override {
     bool ret = req_val == *val; 
     if(!ret) {
       dump();
@@ -240,7 +242,7 @@ public:
   }
 
 
-  void dump() {
+  void dump() override {
     std::string rtwr = (req_val == *val) ? "correct!" : "wrong!";
     
     std::cerr << SoDa::Format("Present [%0] short [%1] expected [%2]  got [%4]  %5\n")
@@ -294,7 +296,7 @@ public:
     dist = DT(-1000, 1000);
   }
   
-  void set(SoDa::Options & cmd) {
+  void set(SoDa::Options & cmd) override {
     // pick a random value
     req_val = dist(gen);
 
@@ -322,12 +324,12 @@ public:
     arglist.push_back(ost.str());
   }
   
-  bool check() {
+  bool check() override {
     return iseq(req_val, *val); 
   }
 
 
-  void dump() {
+  void dump() override {
     std::ostringstream rvs, dvs, vvs;
     rvs << req_val;
     dvs << def_val;

@@ -55,10 +55,12 @@ namespace SoDa {
     }
     
     // bump the waiting count
-    auto old_barrier_count = barrier_count; 
     {
       std::unique_lock<std::mutex> lock(mtx);
-      
+      // read barrier_count under the lock -- it is written by other
+      // threads (the last arriver, or a timing-out waiter).
+      auto old_barrier_count = barrier_count;
+
       waiting++; 
       if(waiting == num_waiters) {
 	// reset -- nobody will be waiting anymore

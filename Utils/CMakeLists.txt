@@ -49,10 +49,11 @@ INCLUDE(CTest)
 # 5.4.0 Safety fixes to UDSockets and TCPSockets. Options now throws if getPos
 # gets a bad position. There's other stuff just like that... Added high water
 # mark for Mailbox to prevent a wedged subscriber from silently hanging the
-# applicaiton. 
+# applicaiton.
+# 5.4.1 Compiler compatibility fixes for MacOS
 SET(SoDaUtils_VERSION_MAJOR 5)
 SET(SoDaUtils_VERSION_MINOR 4)
-SET(SoDaUtils_VERSION_PATCH 0)
+SET(SoDaUtils_VERSION_PATCH 1)
 SET(SoDaUtils_VERSION "${SoDaUtils_VERSION_MAJOR}.${SoDaUtils_VERSION_MINOR}.${SoDaUtils_VERSION_PATCH}")
 
 MESSAGE("SoDaUtils_VERSION=[${SoDaUtils_VERSION}]")

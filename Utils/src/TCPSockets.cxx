@@ -351,6 +351,12 @@ bool ServerSocket::isReady(size_t) {
   int ns = accept(server_socket, (struct sockaddr *)&client_addr, &ca_len);
   if (ns < 0) return false;
 
+  // On macOS/BSD the accepted socket inherits O_NONBLOCK from the listening
+  // socket (Linux does not). SSL_accept needs a blocking socket, otherwise it
+  // returns WANT_READ immediately and the handshake is treated as failed.
+  int ns_flags = fcntl(ns, F_GETFL, 0);
+  if (ns_flags >= 0) fcntl(ns, F_SETFL, ns_flags & ~O_NONBLOCK);
+
   SSL *s = SSL_new(toCTX(ctx));
   SSL_set_fd(s, ns);
 
